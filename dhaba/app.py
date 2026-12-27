@@ -6,7 +6,7 @@ from getpass import getpass
 from dhaba import accounts, orders
 from dhaba.database import create_tables
 from dhaba.decorators import COMMANDS, command
-from dhaba.errors import BadOrder, DhabaError, LoginRequired
+from dhaba.errors import BadOrder, DhabaError, LoginRequired, StaffRequired
 from dhaba.kitchen import process_all
 from dhaba.logs import setup_logging
 from dhaba.models import User
@@ -50,28 +50,72 @@ async def menu(session: Session) -> str:
 
 @command("order")
 async def order(session: Session, dish: str, quantity: str = "1") -> str:
-    # TODO: needs a logged-in user: session.require_user()
-    # TODO: quantity arrives as text: check it, then call orders.place_order
-    # TODO: return a short sentence with the id, dish and total
-    raise NotImplementedError
+    user = session.require_user()
+    if not quantity.isdigit():
+        raise BadOrder("Quantity must be a number")
+
+    new_order = orders.place_order(user, dish, int(quantity))
+    return f"Order {new_order.id}: {new_order.quantity} x {new_order.dish}, Rs {new_order.total}"
 
 
 @command("my-orders")
 async def my_orders(session: Session) -> str:
-    # TODO: show this user's orders, one per line
-    raise NotImplementedError
+    user = session.require_user()
+    own_orders = orders.orders_of(user)
+    if not own_orders:
+        return "No orders yet"
+    return "\n".join(
+        f"Order {order.id}: {order.quantity} x {order.dish}, Rs {order.total} ({order.status})"
+        for order in own_orders
+    )
+
+
+def require_staff(session: Session):
+    user = session.require_user()
+    if user.role not in {"staff", "owner"}:
+        raise StaffRequired()
+    return user
 
 
 @command("cook")
 async def cook(session: Session) -> str:
-    # TODO: needs a login. Run process_all and show each result and the delivery time
-    raise NotImplementedError
+    require_staff(session)
+    waiting, minutes = await process_all()
+    if not waiting:
+        return f"Delivery time today: {minutes} minutes"
+
+    lines = [
+        f"Order {order.id} {order.dish}: {order.status}"
+        for order in waiting
+    ]
+    lines.append(f"Delivery time today: {minutes} minutes")
+    return "\n".join(lines)
+
+
+@command("cancel")
+async def cancel(session: Session, order_id: str) -> str:
+    user = session.require_user()
+    if not order_id.isdigit():
+        raise BadOrder("Order id must be a number")
+
+    for order in orders.orders_of(user):
+        if order.id == int(order_id):
+            orders.cancel_order(order)
+            return f"Order {order.id} cancelled"
+    raise BadOrder("Order not found")
 
 
 @command("report")
 async def report(session: Session) -> str:
-    # TODO: needs a login. Build, save and show the report
-    raise NotImplementedError
+    require_staff(session)
+    summary = build_report(orders.all_orders())
+    save_report(summary)
+    return (
+        f"orders: {summary['orders']}\n"
+        f"by_status: {summary['by_status']}\n"
+        f"revenue: {summary['revenue']}\n"
+        f"best_seller: {summary['best_seller']}"
+    )
 
 
 async def handle(session: Session, line: str) -> str:

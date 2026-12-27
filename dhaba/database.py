@@ -9,7 +9,10 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'customer',
+    failed_password_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until TEXT
 );
 CREATE TABLE IF NOT EXISTS menu (
     name TEXT PRIMARY KEY,
@@ -24,6 +27,13 @@ CREATE TABLE IF NOT EXISTS orders (
     total INTEGER NOT NULL,
     status TEXT NOT NULL DEFAULT 'placed'
 );
+CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY,
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    dish TEXT NOT NULL REFERENCES menu(name),
+    quantity INTEGER NOT NULL,
+    total INTEGER NOT NULL
+);
 """
 
 MENU = [
@@ -37,14 +47,25 @@ MENU = [
 @contextmanager
 def connect() -> Iterator[sqlite3.Connection]:
     """Save on success, undo on error, and always close."""
-    # TODO: 1. open config.DB_PATH and set db.row_factory = sqlite3.Row
-    # TODO: 2. yield db inside try
-    # TODO: 3. commit on success, rollback on error (then raise again)
-    # TODO: 4. always close
-    raise NotImplementedError
+    db = sqlite3.connect(config.DB_PATH)
+    db.row_factory = sqlite3.Row
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 def create_tables() -> None:
     with connect() as db:
         db.executescript(TABLES)
         db.executemany("INSERT OR IGNORE INTO menu VALUES (?, ?, ?)", MENU)
+
+
+def get_db():
+    """FastAPI-compatible database dependency with yield and safe closing."""
+    with connect() as db:
+        yield db

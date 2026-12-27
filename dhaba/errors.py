@@ -25,6 +25,11 @@ class BadOrder(DhabaError):
     """The customer asked for something we cannot sell."""
 
 
+class StaffRequired(DhabaError):
+    def __init__(self):
+        super().__init__("Staff access is required")
+
+
 class PaymentFailed(DhabaError):
     def __init__(self, order_id: int):
         self.order_id = order_id

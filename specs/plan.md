@@ -232,4 +232,4 @@ Recommended implementation order:
 - SQL uses placeholders.
 - `.env` is not in Git.
 - Submission includes README and video/screenshots.
-- A selected bonus has its own passing test.
+- All six bonus features have focused passing tests.
