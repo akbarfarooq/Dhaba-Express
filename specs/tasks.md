@@ -151,11 +151,15 @@
 
 ## Bonus (Optional)
 
-- [ ] Choose one bonus feature.
-- [ ] Record the selected bonus in `spec.md` or a linked feature spec.
-- [ ] Implement only that bonus behavior.
-- [ ] Add a focused test for the bonus.
-- [ ] Run the focused bonus test.
+- [ ] Implement cancellation for unpaid placed orders.
+- [ ] Add staff/owner roles and restrict cook/report access.
+- [ ] Implement one-minute account lockout after five wrong passwords.
+- [ ] Implement orders containing multiple validated dish lines.
+- [ ] Implement recovery for interrupted placed or paid orders.
+- [ ] Add FastAPI routes without replacing the CLI.
+- [ ] Use Pydantic models and database-yield dependencies in FastAPI.
+- [ ] Convert domain exceptions to FastAPI exception handlers.
+- [ ] Add a focused passing test for each bonus feature.
 - [ ] Run `uv run pytest` after bonus implementation.
 - [ ] Confirm the 35 core tests still pass.
 
