@@ -24,7 +24,7 @@ The system must use Python, FastAPI-compatible patterns, SQLite, async HTTP, sec
 - Sales reporting as a display value and JSON file
 - Command-line commands and friendly errors
 - 35 supplied tests, one test file per milestone and an overall test run
-- One optional bonus implementation with its own test
+- All six bonus features, each with focused tests
 
 ### Out of Scope
 
@@ -33,7 +33,7 @@ The system must use Python, FastAPI-compatible patterns, SQLite, async HTTP, sec
 - Real rider dispatch or physical cooking
 - Email, SMS, or push notifications
 - Multiple simultaneous concurrent users in a graphical interface
-- Implementing every bonus unless one bonus is separately selected
+- Replacing the CLI with FastAPI; FastAPI is an additional interface
 
 ## Technology and Project Files
 
@@ -338,9 +338,9 @@ Connect reports and commands to the application. Verify all tests and run the ap
 - **15 marks:** password hashing, parameterized SQL, and secret/log security.
 - **15 marks:** student can explain any selected function.
 
-## Bonus: One Feature Plus a Test
+## Bonus Features
 
-Choose one or more bonus ideas for additional work, subject to project marking rules:
+The following six features are in scope as an agreed project extension. The CLI remains available, and FastAPI is added as an additional interface rather than replacing the CLI.
 
 1. **Cancel an unpaid order**
    - Allow cancellation only when status is `placed` and not yet paid.
@@ -377,16 +377,19 @@ Choose one or more bonus ideas for additional work, subject to project marking r
 
 ## Bonus Acceptance Rule
 
-A bonus implementation is complete only when:
+All six bonus implementations are complete only when:
 
-- One clearly chosen bonus is implemented,
-- Its behavior is represented in this specification or an additional linked feature spec,
-- A focused test for the bonus passes,
+- Cancellation works only for unpaid `placed` orders.
+- Staff/owner authorization protects cook and report operations.
+- Five wrong passwords lock an account for one minute.
+- One order can contain multiple validated dish lines.
+- Interrupted `placed` or `paid` orders recover safely on restart.
+- FastAPI provides routes alongside the existing CLI without changing core CLI behavior.
+- Each bonus has its own focused passing test.
 - Existing behavior and the 35 core tests remain intact.
 
 ## Explicit Unresolved Decisions
 
 - The starter kit's exact report-test file name and report JSON path should follow the starter kit conventions. The PDF does not provide a precise filename for the JSON report.
 - The starter kit's exact menu dish names and prices should come from the supplied starter kit or tests, not from guesses.
-- The student's selected bonus is unresolved until implementation begins.
-- Authorization details for staff and owner roles are unresolved unless the staff bonus is selected.
+- Staff/owner role names and authorization model must follow the starter kit or tests if they are supplied. No role convention is currently defined by the PDF.

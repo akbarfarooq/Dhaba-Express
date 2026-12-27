@@ -20,7 +20,7 @@ Do not commit `.env` or secrets.
 
 Build the project in milestone order. Complete each milestone, run its focused tests with `-x`, fix failures, and run broader verification before moving forward.
 
-Reuse existing starter-kit patterns and public names instead of introducing alternative APIs. Keep changes focused; do not implement unselected bonus features.
+Reuse existing starter-kit patterns and public names instead of introducing alternative APIs. Keep changes focused and implement all six agreed bonus features after the core milestones.
 
 ## Milestone 1: Database Foundation
 
@@ -232,4 +232,4 @@ Recommended implementation order:
 - SQL uses placeholders.
 - `.env` is not in Git.
 - Submission includes README and video/screenshots.
-- A selected bonus has its own passing test.
+- All six bonus features have focused passing tests.

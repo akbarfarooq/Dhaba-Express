@@ -1,0 +1,12 @@
+[project]
+name = "dhaba-express"
+version = "0.1.0"
+description = "Order system for a small restaurant"
+requires-python = ">=3.11"
+dependencies = ["argon2-cffi", "fastapi", "httpx2", "python-dotenv", "uvicorn"]
+
+[dependency-groups]
+dev = ["pytest", "httpx"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
