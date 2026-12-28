@@ -5,3 +5,10 @@ __pycache__/
 *.db
 *.log
 report.json
+
+
+
+.env
+db/
+logs/
+*.db
