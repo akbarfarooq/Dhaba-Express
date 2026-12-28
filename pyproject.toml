@@ -7,10 +7,14 @@ version = "1.0.0"
 description = "Dhaba Express Online: the FastAPI version of Dhaba Express"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi[standard]>=0.169.1",
+    "fastapi[standard,mcp]>=0.169.1",
     "sqlmodel>=0.0.53",
     "pyjwt>=2.15.1",
     "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings",
+    "alembic",
+    "psycopg[binary]",
+    "Pillow",
 ]
 
 [dependency-groups]
@@ -20,5 +24,8 @@ dev = ["pytest>=9.2.0"]
 entrypoint = "app.main:app"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests/phase-2-test"]
 pythonpath = ["."]
+
+[tool.vercel]
+entrypoint = "app.main:app"

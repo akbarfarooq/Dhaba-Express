@@ -1,165 +1,67 @@
-<div align="center">
+# Dhaba Express Online
 
-# Dhaba Express
+Dhaba Express is a FastAPI restaurant ordering app with a Next.js frontend. Customers place multi-dish orders, follow delivery status live, and chat with staff about an order. Staff manage the menu and photos, start the two-stove kitchen, and review sales. Payments are simulated. The menu is also available as a read-only MCP tool.
 
-An async Python restaurant-ordering system with SQLite persistence, secure accounts, concurrent kitchen processing, and weather-based delivery estimates.
+## Run locally
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-blue?style=for-the-badge)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-pytest-green?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
-[![Stars](https://img.shields.io/github/stars/akbarfarooq/Dhaba-Express?style=for-the-badge)](https://github.com/akbarfarooq/Dhaba-Express/stargazers)
+Use Python 3.13, uv, and Node.js 22 or later. Copy `.env.example` to `.env` and replace `SECRET_KEY` and `STAFF_PASSWORD` with your own values.
 
-</div>
-
-## What is this?
-
-Dhaba Express is a command-line order system for a small restaurant. Customers register and log in with Argon2-hashed passwords, browse a seeded menu, place orders, and track them through a persisted `placed → paid → cooked → delivered` lifecycle. Orders are processed concurrently with a two-stove limit, payment uses a 2-second timeout with retries, and delivery time is estimated from live Open-Meteo precipitation data. Staff can cancel unpaid orders, generate JSON sales reports, and use an additional FastAPI interface at `dhaba.api:app`.
-
-## Features
-
-- **SQLite persistence** — `@contextmanager` `connect()` commits on success, rolls back on error, and always closes the connection; all user values use parameterized SQL.
-- **Secure accounts** — Argon2 password hashing, passwords of at least 8 characters, generic login failures, and a 1-minute lockout after five wrong passwords.
-- **Concurrent kitchen** — `asyncio.TaskGroup` processes waiting orders in parallel while an `asyncio.Semaphore` caps cooking at two stoves; a failed payment marks only that order `failed`.
-- **Resilient external services** — simulated payment provider with a 2-second timeout and up to three attempts; weather lookup returns 50 minutes when it rains, 30 minutes otherwise, and falls back to 30 minutes on any failure.
-- **Staff operations** — `cook` and `report` require a `staff` or `owner` role; unpaid `placed` orders can be cancelled.
-- **Multi-dish orders and recovery** — `place_multiple_dishes()` validates every line of a multi-dish order; `recover_interrupted_orders()` resumes interrupted `placed` and `paid` orders without duplicate payment.
-- **Reporting and logging** — reports count revenue only from delivered orders and are written to `report.json`; rotating structured logs go to `dhaba.log`.
-
-## Quick Start
-
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
-
-```bash
-git clone https://github.com/akbarfarooq/Dhaba-Express.git
-cd Dhaba-Express
-uv sync
-cp .env.example .env      # Windows PowerShell: copy .env.example .env
-uv run main.py
+```powershell
+Copy-Item .env.example .env
+uv sync --locked
+uv run python -c "import secrets; print(secrets.token_hex(32))"
+uv run alembic upgrade head
+uv run fastapi dev
 ```
 
-`main.py` creates the SQLite tables and seeds the menu (`chai` Rs 80, `naan` Rs 40, `karahi` Rs 1200, `biryani` Rs 350) on startup. Type `help` for the command list and `quit` to exit.
+Open `http://localhost:8000` for the same-origin web page, `http://localhost:8000/docs` for the API, or connect an MCP client to `http://localhost:8000/mcp` using Streamable HTTP. The API seeds the menu and the configured staff account at startup. The local SQLite database defaults to `db/dhaba.db`. Configure `PAYMENT_FAIL_RATE=0` and `PAYMENT_MAX_DELAY=0` for a predictable demo.
 
-To run the FastAPI interface instead:
+To run the Next.js UI on a separate origin, use a second terminal.
 
-```bash
-uv run uvicorn dhaba.api:app --reload
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run dev
 ```
 
-Interactive docs are served at `http://127.0.0.1:8000/docs`.
+Open `http://localhost:3000`. The frontend defaults to `http://localhost:8000` for API requests. Auth requests use a same-origin Next.js rewrite to keep the refresh cookie on the frontend's domain. Set `NEXT_PUBLIC_API_URL` before building when the API uses a different origin.
 
-### CLI Commands
+Sign in as staff in a separate browser session. Register a customer, place a multi-dish order, and click **Start cooking** in the staff session. Watch the customer status advance and refresh sales after delivery. Staff can open chat by order ID.
 
-| Command | Description |
-|---------|-------------|
-| `register <username>` | Create a customer account (prompts securely for a password) |
-| `login <username>` | Log in (prompts securely for a password) |
-| `menu` | Show dishes and prices |
-| `order <dish> [quantity]` | Place an order for the logged-in user (quantity defaults to `1`, max `20`) |
-| `my-orders` | List the logged-in user's orders and statuses |
-| `cancel <order-id>` | Cancel an unpaid `placed` order |
-| `cook` | Pay, cook, and deliver waiting orders (staff/owner only) |
-| `report` | Print the sales summary and write `report.json` (staff/owner only) |
-| `help` / `quit` | Show available commands / exit |
+## Verify
 
-The payment provider is simulated (no real money moves), and weather data comes from [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use).
-
-### Configuration
-
-Settings are loaded from `.env` by `dhaba/config.py`. Copy `.env.example` and adjust as needed; `.env` is gitignored.
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `DB_PATH` | `dhaba.db` | SQLite database file |
-| `LOG_FILE` | `dhaba.log` | Rotating log file |
-| `WEATHER_URL` | `https://api.open-meteo.com/v1/forecast` | Weather API endpoint |
-| `STOVES` | `2` | Maximum concurrent cooking tasks |
-| `PAYMENT_TIMEOUT` | `2` | Payment timeout in seconds |
-
-### Tests
-
-```bash
-uv run pytest                              # all 52 test cases across 9 modules
-uv run pytest -v                           # show each test as it runs
-uv run pytest tests/test_1_database.py -x  # one milestone, stop at first failure
+```powershell
+uv run pytest
+uv run pytest tests/phase-2-test/test_6_kitchen.py -x
+npm --prefix frontend run build
 ```
 
-Each test gets an isolated temporary database through the `fresh_database` fixture in `tests/conftest.py`.
+The default suite runs Phase 2. The supplied 67 cases use isolated SQLite and test doubles for weather and payments. Additional tests cover the bonuses and refresh sessions. Phase 1 instructions and its compatibility scope live on the completed Phase 1 branch.
 
-## Project Structure
+## Deploy on Vercel
 
-```text
-Dhaba-Express/
-├── dhaba/
-│   ├── __init__.py
-│   ├── accounts.py      # registration, Argon2 hashing, login lockout
-│   ├── api.py           # FastAPI routes and exception handlers
-│   ├── app.py           # CLI command handlers and session dispatcher
-│   ├── config.py        # environment-backed settings
-│   ├── database.py      # connect(), schema, menu seed, FastAPI dependency
-│   ├── decorators.py    # @command, @async_timer, @retry
-│   ├── errors.py        # DhabaError exception hierarchy
-│   ├── kitchen.py       # TaskGroup processing and stove semaphore
-│   ├── logs.py          # rotating file logging setup
-│   ├── models.py        # User, Dish, Order dataclasses
-│   ├── orders.py        # menu, order placement, cancellation, recovery
-│   ├── report.py        # report construction and JSON export
-│   └── services.py      # simulated payment and weather lookup
-├── docs/
-│   └── Dhaba Express PRoject.pdf
-├── specs/
-│   ├── plan.md
-│   ├── spec.md
-│   ├── tasks.md
-│   └── test-plan.md
-├── tests/
-│   ├── conftest.py
-│   ├── test_1_database.py
-│   ├── test_2_decorators.py
-│   ├── test_3_accounts.py
-│   ├── test_4_orders.py
-│   ├── test_5_services.py
-│   ├── test_6_kitchen.py
-│   ├── test_7_app.py
-│   ├── test_8_bonuses.py
-│   └── test_9_schema.py
-├── .env.example
-├── .gitignore
-├── AGENTS.md
-├── main.py
-├── pyproject.toml
-├── README.md
-└── uv.lock
-```
+Create two Vercel projects from the repository. Configure the backend and deploy it first, then configure the frontend with its API URL. The checked-in backend configuration enables a one-minute recovery schedule, which requires Vercel Pro or Enterprise. That schedule resumes PostgreSQL orders left in progress when an invocation ends or a claimed batch exceeds its processing window. [Vercel schedule limits](https://vercel.com/docs/schedules/cron-jobs)
 
-Runtime files `.env`, `dhaba.db`, `dhaba.log`, and `report.json` are created locally and excluded from Git.
+**Backend project.** Use the repository root and the FastAPI preset. Provision a fresh hosted PostgreSQL database, such as Neon. Add these environment variables to the Vercel backend project.
 
-## Documentation
+| Setting | Value |
+| --- | --- |
+| `DATABASE_URL` | Hosted PostgreSQL URL with SSL enabled |
+| `SECRET_KEY` | A generated signing secret with at least 32 bytes |
+| `STAFF_USERNAME`, `STAFF_PASSWORD` | Initial staff credentials |
+| `FRONTEND_ORIGINS` | Exact Next.js origin or comma-separated approved origins |
+| `SECURE_COOKIES` | `true` |
+| `CRON_SECRET` | An independently generated secret for the scheduled kitchen worker |
+| `FASTAPI_PUBLIC_URL` | Public backend URL for the MCP endpoint |
 
-| Resource | Description |
-|----------|-------------|
-| [specs/spec.md](specs/spec.md) | Approved requirements, scope, acceptance criteria, and bonus features |
-| [specs/plan.md](specs/plan.md) | Milestone-by-milestone implementation plan |
-| [specs/tasks.md](specs/tasks.md) | Baseline, milestone, security, and submission checklists |
-| [specs/test-plan.md](specs/test-plan.md) | Test-first sequence and coverage map |
-| [AGENTS.md](AGENTS.md) | Spec-driven development workflow for this repository |
-| [docs/Dhaba Express PRoject.pdf](docs/Dhaba%20Express%20PRoject.pdf) | Original project brief |
+Set `DATABASE_URL` and the app settings in your deployment terminal, then run `uv run alembic upgrade head` from the repository root before the first deployment and before deploying later schema changes. Use a direct connection URL for migrations when the provider offers both direct and pooled connections. Production startup expects the migrated schema. Use separate database credentials for each environment that can change data. Keep credentials out of the repository. [FastAPI deployment guide](https://vercel.com/docs/frameworks/backend/fastapi)
 
-## Contributing
+**Frontend project.** Set the project root to `frontend`, choose Next.js and Node.js 22+, and enable **Include source files outside of the Root Directory in the Build Step**. The build copies the shared browser assets from `app/static`. Set `NEXT_PUBLIC_API_URL` to the public HTTPS backend URL and rebuild if that URL changes. If the frontend's final URL changes, update the backend's allowed origins and redeploy it. [Vercel monorepo setup](https://vercel.com/docs/monorepos/monorepo-faq)
 
-Follow the spec-driven workflow in [AGENTS.md](AGENTS.md): update the relevant specification in `specs/` before changing behavior, add focused tests, and verify with `uv run pytest` before opening a pull request. Do not commit `.env` or other secrets.
+**Hosted smoke test.** Check the backend's `/health`, then run the customer and staff journey from the frontend. Verify live status, photo uploads, saved chat and reconnect, menu edits, sales, and token renewal. Check the scheduled kitchen worker in Vercel's logs. Redeploy and verify that users, orders, photos, and chat still exist. Record the deployed URLs and the order walkthrough for submission.
 
-<a href="https://github.com/akbarfarooq/Dhaba-Express/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=akbarfarooq/Dhaba-Express" alt="Contributors" />
-</a>
+## Project documents
 
-## License
-
-No license file is included in this repository. Contact the repository owner for usage terms.
-
----
-
-<div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=akbarfarooq/Dhaba-Express&type=Date)](https://star-history.com/#akbarfarooq/Dhaba-Express&Date)
-
-</div>
+- [Phase 2 specification](specs/phase-2/spec.md)
+- [Implementation plan](specs/phase-2/plan.md)
+- [Task checklist](specs/phase-2/task.md)
+- Local demo screenshots of the [customer order](docs/phase-2-demo/customer.png) and [staff dashboard](docs/phase-2-demo/staff.png)

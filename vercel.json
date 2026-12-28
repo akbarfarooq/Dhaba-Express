@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "functions": {
+    "app/main.py": {
+      "maxDuration": 90,
+      "includeFiles": "app/static/**",
+      "excludeFiles": "{tests/**,frontend/**,specs/**,docs/**}"
+    }
+  },
+  "crons": [
+    { "path": "/internal/kitchen/resume", "schedule": "* * * * *" }
+  ]
+}
