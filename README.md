@@ -78,7 +78,8 @@ Settings are loaded from `.env` by `dhaba/config.py`. Copy `.env.example` and ad
 ### Tests
 
 ```bash
-uv run pytest                              # all 47 tests across 9 modules
+uv run pytest                              # all 52 test cases across 9 modules
+uv run pytest -v                           # show each test as it runs
 uv run pytest tests/test_1_database.py -x  # one milestone, stop at first failure
 ```
 
