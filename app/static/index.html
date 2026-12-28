@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dhaba Express Online</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell masthead-inner">
+    <h1>Dhaba Express</h1>
+    <div class="identity"><span id="identity"></span><button id="logout" type="button" hidden>Sign out</button></div>
+  </div>
+</header>
+<main class="shell" id="dhaba">
+  <p id="feedback" role="status" aria-live="polite"></p>
+  <form id="auth" class="panel auth">
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" value="login">Sign in</button>
+    <button type="submit" value="register" class="secondary">Create account</button>
+  </form>
+  <div class="layout">
+    <section aria-labelledby="menu-title">
+      <h2 id="menu-title">Menu</h2>
+      <form id="filters" class="filter">
+        <label>Search <input type="search" name="search"></label>
+        <label>Max price <input type="number" name="max_price" min="1"></label>
+        <label class="inline"><input type="checkbox" name="spicy" value="true"> Spicy</label>
+        <button class="secondary">Apply</button>
+      </form>
+      <div id="menu" class="menu"></div>
+    </section>
+    <aside id="customer" hidden>
+      <form class="panel stack" id="checkout">
+        <h2>Your order</h2>
+        <div id="cart"></div>
+        <label>Delivery address <input name="address" required minlength="10" maxlength="200"></label>
+        <label>Note <textarea name="note" maxlength="200"></textarea></label>
+        <button>Place order</button>
+      </form>
+      <section class="panel stack" aria-labelledby="orders-title">
+        <div class="row"><h2 id="orders-title">My orders</h2><button id="reload-orders" class="secondary">Refresh</button></div>
+        <div id="orders" class="stack"></div>
+        <div class="row"><button id="previous-orders" type="button" class="secondary" hidden>Previous</button><button id="next-orders" type="button" class="secondary" hidden>Next</button></div>
+      </section>
+    </aside>
+  </div>
+  <section class="panel stack" id="staff" hidden>
+    <div class="row"><h2>Kitchen and sales</h2><button id="cook" type="button">Start cooking</button><button id="report" class="secondary">Refresh report</button></div>
+    <div id="sales"></div>
+    <form id="staff-chat" class="row">
+      <label>Customer order ID <input name="id" type="number" min="1" required></label>
+      <button class="secondary">Open chat</button>
+    </form>
+    <form id="edit-dish" class="stack">
+      <h3>Manage menu</h3>
+      <div class="row">
+        <label>Dish <select id="dish-picker" name="id"><option value="">New dish</option></select></label>
+        <label>Name <input name="name" maxlength="80" required></label>
+        <label>Price (Rs) <input name="price" type="number" min="1" max="1000000" required></label>
+        <label class="inline"><input name="spicy" type="checkbox"> Spicy</label>
+        <label class="inline"><input name="available" type="checkbox" checked> Available</label>
+      </div>
+      <label>Dish photo <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <button>Save dish</button>
+    </form>
+  </section>
+  <section class="panel stack" id="chat" hidden>
+    <div class="row"><h2 id="chat-title">Order chat</h2><button id="close-chat" class="secondary">Close</button></div>
+    <ol id="messages" aria-live="polite"></ol>
+    <form id="send" class="row">
+      <label>Message <input name="text" maxlength="1000" required></label>
+      <button>Send</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
